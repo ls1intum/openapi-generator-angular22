@@ -317,7 +317,7 @@ public class Angular22Generator extends TypeScriptAngularClientCodegen {
     }
 
     // =============================================================================================
-    // 4) postProcessAllModels &mdash; Mark models as readonly or mutable, render oneOf models as unions
+    // 4) postProcessAllModels &mdash; Mark models as readonly or mutable, render oneOf and anyOf models as unions
     // =============================================================================================
 
     /**
@@ -333,8 +333,8 @@ public class Angular22Generator extends TypeScriptAngularClientCodegen {
      *   <li>{@code x-property-name} on each property &mdash; the property key, see {@link TypeScriptSnippets#toPropertyKey(String)}</li>
      * </ul>
      *
-     * <p>A model with {@code oneOf} branches becomes a union type, see {@link #renderAsUnion}, and a subtype of such a
-     * model stops extending it, see {@link #inlineUnionParent}.</p>
+     * <p>A model with {@code oneOf} or {@code anyOf} branches becomes a union type, see {@link #renderAsUnion}, and a
+     * subtype of such a model stops extending it, see {@link #inlineUnionParent}.</p>
      *
      * @param objs the map of all models, keyed by model name
      * @return the post-processed models map
@@ -399,33 +399,47 @@ public class Angular22Generator extends TypeScriptAngularClientCodegen {
     }
 
     private static boolean isUnion(CodegenModel model) {
-        CodegenComposedSchemas composed = model.getComposedSchemas();
-        return composed != null && composed.getOneOf() != null && !composed.getOneOf().isEmpty();
+        return !unionBranches(model).isEmpty();
     }
 
     /**
-     * Renders a {@code oneOf} model as the union of its branches: {@code x-is-one-of} and {@code x-one-of-type}, e.g.
-     * {@code A | string | Array<B> | null}. The parent renders such a model as one interface that merges the
-     * properties of every branch: it does not narrow, and it rejects valid values where branches require different
-     * fields.
+     * Finds the branches of a union model: its {@code oneOf} branches, or else its {@code anyOf} branches. A TypeScript
+     * union is the exact type of {@code anyOf}, which lets a value match several branches.
+     */
+    private static List<CodegenProperty> unionBranches(CodegenModel model) {
+        CodegenComposedSchemas composed = model.getComposedSchemas();
+        if (composed == null) {
+            return List.of();
+        }
+        if (composed.getOneOf() != null && !composed.getOneOf().isEmpty()) {
+            return composed.getOneOf();
+        }
+        return composed.getAnyOf() != null ? composed.getAnyOf() : List.of();
+    }
+
+    /**
+     * Renders a {@code oneOf} or {@code anyOf} model as the union of its branches: {@code x-is-union} and
+     * {@code x-union-type}, e.g. {@code A | string | Array<B> | null}. The parent renders such a model as one interface
+     * that merges the properties of every branch, or as {@code Record<string, unknown>}: it does not narrow, and it
+     * rejects valid values where branches require different fields.
      *
      * <p>A union member is the branch's type, so a primitive or array branch keeps its TypeScript type, and an inline
      * enum branch contributes its values ({@code 'LIGHT' | 'DARK'}) rather than its base type, which would absorb the
      * other members. When the parent's normalizer replaces a {@code {type: 'null'}} branch with
      * {@code nullable: true}, the union gets a {@code null} member back.</p>
      *
-     * <p>Properties declared on the {@code oneOf} root apply to every object branch. When an object branch does not
-     * declare one, or does not require one the root requires, the object branches are intersected with the root's
-     * properties, {@code (A | B) & { type: string; }}, see {@link #rootPropertiesTheBranchesLose}. The properties go
-     * to {@code x-one-of-root-vars}, the intersected branches to {@code x-one-of-objects} and the other members, with
-     * a leading {@code " | "}, to {@code x-one-of-others}.</p>
+     * <p>Properties declared on the union root apply to every object branch. When an object branch does not declare
+     * one, or does not require one the root requires, the object branches are intersected with the root's properties,
+     * {@code (A | B) & { type: string; }}, see {@link #rootPropertiesTheBranchesLose}. The properties go to
+     * {@code x-union-root-vars}, the intersected branches to {@code x-union-objects} and the other members, with a
+     * leading {@code " | "}, to {@code x-union-others}.</p>
      *
-     * @param model the {@code oneOf} model
+     * @param model the {@code oneOf} or {@code anyOf} model
      * @return the imports of the model file: the models that the branches and the intersected root properties refer
      *         to, at any depth
      */
     private List<Map<String, String>> renderAsUnion(CodegenModel model) {
-        List<CodegenProperty> branches = model.getComposedSchemas().getOneOf();
+        List<CodegenProperty> branches = unionBranches(model);
 
         List<CodegenProperty> rootVars = rootPropertiesTheBranchesLose(model, branches);
         Set<String> objects = new LinkedHashSet<>();
@@ -444,16 +458,16 @@ public class Angular22Generator extends TypeScriptAngularClientCodegen {
             others.add("null");
         }
 
-        model.vendorExtensions.put("x-is-one-of", true);
+        model.vendorExtensions.put("x-is-union", true);
         if (rootVars.isEmpty()) {
-            model.vendorExtensions.put("x-one-of-type", String.join(" | ", others));
+            model.vendorExtensions.put("x-union-type", String.join(" | ", others));
         } else {
             prepareProperties(model, rootVars);
             String union = String.join(" | ", objects);
-            model.vendorExtensions.put("x-one-of-root-vars", rootVars);
-            model.vendorExtensions.put("x-one-of-root-enums", rootVars.stream().anyMatch(property -> property.isEnum));
-            model.vendorExtensions.put("x-one-of-objects", objects.size() > 1 ? "(" + union + ")" : union);
-            model.vendorExtensions.put("x-one-of-others", others.stream().map(member -> " | " + member).collect(Collectors.joining()));
+            model.vendorExtensions.put("x-union-root-vars", rootVars);
+            model.vendorExtensions.put("x-union-root-enums", rootVars.stream().anyMatch(property -> property.isEnum));
+            model.vendorExtensions.put("x-union-objects", objects.size() > 1 ? "(" + union + ")" : union);
+            model.vendorExtensions.put("x-union-others", others.stream().map(member -> " | " + member).collect(Collectors.joining()));
         }
 
         List<CodegenProperty> referenced = new ArrayList<>(branches);
@@ -462,11 +476,11 @@ public class Angular22Generator extends TypeScriptAngularClientCodegen {
     }
 
     /**
-     * Finds the properties of a {@code oneOf} root that some object branch would lose in a plain union: one the branch
+     * Finds the properties of a union root that some object branch would lose in a plain union: one the branch
      * does not declare, or does not require although the root requires it. JSON Schema applies {@code properties} and
      * {@code required} only to objects, so a primitive, array or enum branch loses nothing.
      *
-     * @param model    the {@code oneOf} model
+     * @param model    the union model
      * @param branches its branches
      * @return copies of the root's properties that have to be intersected with the object branches, in the root's order
      */
@@ -483,7 +497,7 @@ public class Angular22Generator extends TypeScriptAngularClientCodegen {
     }
 
     /**
-     * Copies the properties a {@code oneOf} root declares itself, in its order. The parent's codegen model of the root
+     * Copies the properties a union root declares itself, in its order. The parent's codegen model of the root
      * holds them, followed by those of its branches.
      */
     private List<CodegenProperty> declaredProperties(CodegenModel union) {
@@ -493,7 +507,7 @@ public class Angular22Generator extends TypeScriptAngularClientCodegen {
     }
 
     /**
-     * Tells whether a branch of a {@code oneOf} model is a JSON object, to which the root's properties apply: a model
+     * Tells whether a branch of a union model is a JSON object, to which the root's properties apply: a model
      * with properties, a nested union, or a map.
      */
     private static boolean isObject(CodegenModel model, CodegenProperty branch) {
@@ -504,14 +518,14 @@ public class Angular22Generator extends TypeScriptAngularClientCodegen {
         return branch.isMap || branch.isFreeFormObject;
     }
 
-    /** Finds the model of a branch: the parent links a {@code oneOf} root to them; a primitive or array branch has none. */
+    /** Finds the model of a branch: the parent links a union root to them; a primitive or array branch has none. */
     private static CodegenModel branchModel(CodegenModel model, CodegenProperty branch) {
         return model.getInterfaceModels() == null ? null
                 : model.getInterfaceModels().stream().filter(candidate -> candidate.classname.equals(branch.dataType)).findFirst().orElse(null);
     }
 
     /**
-     * Lets a subtype of a {@code oneOf} model declare its inherited properties itself instead of extending the model.
+     * Lets a subtype of a union model declare its inherited properties itself instead of extending the model.
      * springdoc emits a sealed hierarchy this way: the parent lists its subtypes in {@code oneOf}, and each subtype
      * extends it with {@code allOf}. An interface cannot extend a union (TS2312).
      *

@@ -1,0 +1,283 @@
+openapi: 3.1.1
+info:
+  title: AnyOf API
+  version: 1.0.0
+tags:
+  - name: exam
+paths:
+  /api/exams/{examId}:
+    get:
+      tags:
+        - exam
+      operationId: getExam
+      parameters:
+        - name: examId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The exam, with or without its exercise groups, in the shape springdoc gives an inline anyOf response
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: '#/components/schemas/Exam'
+                  - $ref: '#/components/schemas/ExamWithExerciseGroups'
+  /api/exams/{examId}/student-exam:
+    get:
+      tags:
+        - exam
+      operationId: getStudentExam
+      parameters:
+        - name: examId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The student exam
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentExam'
+  /api/exams/{examId}/question:
+    get:
+      tags:
+        - exam
+      operationId: getQuestion
+      parameters:
+        - name: examId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: A named anyOf response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizQuestionForExam'
+  /api/exams/{examId}/note:
+    get:
+      tags:
+        - exam
+      operationId: getNote
+      parameters:
+        - name: examId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: A named anyOf response with a null branch
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+components:
+  schemas:
+    Exam:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+    # Extends Exam, as springdoc emits a Java subtype.
+    ExamWithExerciseGroups:
+      allOf:
+        - $ref: '#/components/schemas/Exam'
+        - type: object
+          properties:
+            exerciseGroups:
+              type: array
+              items:
+                $ref: '#/components/schemas/ExerciseGroup'
+    ExerciseGroup:
+      type: object
+      properties:
+        title:
+          type: string
+    # A named anyOf of two object models whose fields overlap, so a value can match both.
+    QuizQuestionForExam:
+      anyOf:
+        - $ref: '#/components/schemas/QuizQuestionWithSolution'
+        - $ref: '#/components/schemas/QuizQuestionWithoutSolution'
+      description: A question with or without its solution
+    # Each branch is itself a discriminated oneOf union.
+    QuizQuestionWithSolution:
+      oneOf:
+        - $ref: '#/components/schemas/MultipleChoiceQuestionWithSolution'
+        - $ref: '#/components/schemas/ShortAnswerQuestionWithSolution'
+      discriminator:
+        propertyName: type
+        mapping:
+          multiple-choice: '#/components/schemas/MultipleChoiceQuestionWithSolution'
+          short-answer: '#/components/schemas/ShortAnswerQuestionWithSolution'
+      required:
+        - type
+      properties:
+        type:
+          type: string
+    QuizQuestionWithoutSolution:
+      oneOf:
+        - $ref: '#/components/schemas/MultipleChoiceQuestionWithoutSolution'
+        - $ref: '#/components/schemas/ShortAnswerQuestionWithoutSolution'
+      discriminator:
+        propertyName: type
+        mapping:
+          multiple-choice: '#/components/schemas/MultipleChoiceQuestionWithoutSolution'
+          short-answer: '#/components/schemas/ShortAnswerQuestionWithoutSolution'
+      required:
+        - type
+      properties:
+        type:
+          type: string
+    MultipleChoiceQuestionWithSolution:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum:
+            - multiple-choice
+        correctOptions:
+          type: array
+          items:
+            type: string
+    ShortAnswerQuestionWithSolution:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum:
+            - short-answer
+        solutions:
+          type: array
+          items:
+            type: string
+    MultipleChoiceQuestionWithoutSolution:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum:
+            - multiple-choice
+    ShortAnswerQuestionWithoutSolution:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum:
+            - short-answer
+    Comment:
+      type: object
+      properties:
+        text:
+          type: string
+    # anyOf as array items of a property.
+    StudentExam:
+      type: object
+      properties:
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuizQuestionForExam'
+        answers:
+          type: array
+          items:
+            anyOf:
+              - $ref: '#/components/schemas/Comment'
+              - type: string
+        note:
+          $ref: '#/components/schemas/Note'
+        score:
+          $ref: '#/components/schemas/Score'
+        labelled:
+          $ref: '#/components/schemas/Labelled'
+    # A null branch, which the parent's normalizer turns into nullable: true.
+    Note:
+      anyOf:
+        - $ref: '#/components/schemas/ExerciseGroup'
+        - type: string
+        - type: 'null'
+    # A primitive branch next to an object branch.
+    Score:
+      anyOf:
+        - type: number
+        - $ref: '#/components/schemas/Exam'
+    # Root properties that an object branch does not declare are intersected with the object branches.
+    Labelled:
+      required:
+        - label
+      properties:
+        label:
+          type: string
+      anyOf:
+        - $ref: '#/components/schemas/Exam'
+        - $ref: '#/components/schemas/Comment'
+        - type: integer
+    # The shape springdoc emits for a sealed hierarchy, with anyOf: the parent lists its subtypes, and each subtype
+    # extends the parent with allOf.
+    Attempt:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+        startedAt:
+          type: string
+      anyOf:
+        - $ref: '#/components/schemas/TextAttempt'
+        - $ref: '#/components/schemas/FileAttempt'
+      discriminator:
+        propertyName: kind
+        mapping:
+          text: '#/components/schemas/TextAttempt'
+          file: '#/components/schemas/FileAttempt'
+    TextAttempt:
+      allOf:
+        - $ref: '#/components/schemas/Attempt'
+        - type: object
+          required:
+            - kind
+          properties:
+            kind:
+              type: string
+              enum:
+                - text
+            text:
+              type: string
+    FileAttempt:
+      allOf:
+        - $ref: '#/components/schemas/Attempt'
+        - type: object
+          required:
+            - kind
+          properties:
+            kind:
+              type: string
+              enum:
+                - file
+            fileName:
+              type: string
