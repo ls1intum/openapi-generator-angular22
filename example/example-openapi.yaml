@@ -344,6 +344,27 @@ paths:
                 $ref: '#/components/schemas/Submission'
 
   /exercises/{exerciseId}/quiz-questions:
+    get:
+      tags:
+        - exercise
+      operationId: getQuizQuestions
+      summary: Get the questions of a quiz exercise, with their solutions once the quiz has ended
+      parameters:
+        - name: exerciseId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuizQuestionView'
     post:
       tags:
         - exercise
@@ -992,3 +1013,30 @@ components:
           type: array
           items:
             type: string
+
+    # An anyOf becomes a union of its branches as well. Unlike oneOf, anyOf lets a value match several branches, as a
+    # TypeScript union does, so the union is its exact type: a question without solutions matches both branches.
+    QuizQuestionView:
+      anyOf:
+        - $ref: '#/components/schemas/QuizQuestionWithSolutions'
+        - $ref: '#/components/schemas/QuizQuestionWithoutSolutions'
+
+    QuizQuestionWithSolutions:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+        solutions:
+          type: array
+          items:
+            type: string
+
+    QuizQuestionWithoutSolutions:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string

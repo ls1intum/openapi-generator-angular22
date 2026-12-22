@@ -10,25 +10,25 @@ import type { {{classname}} } from './{{filename}}';
  * {{{.}}}
  */
 {{/description}}
-{{#vendorExtensions.x-is-one-of}}
-{{#vendorExtensions.x-one-of-type}}
-export type {{classname}} = {{{vendorExtensions.x-one-of-type}}};
-{{/vendorExtensions.x-one-of-type}}
-{{^vendorExtensions.x-one-of-type}}
-export type {{classname}} = {{{vendorExtensions.x-one-of-objects}}} & {
-{{#vendorExtensions.x-one-of-root-vars}}
+{{#vendorExtensions.x-is-union}}
+{{#vendorExtensions.x-union-type}}
+export type {{classname}} = {{{vendorExtensions.x-union-type}}};
+{{/vendorExtensions.x-union-type}}
+{{^vendorExtensions.x-union-type}}
+export type {{classname}} = {{{vendorExtensions.x-union-objects}}} & {
+{{#vendorExtensions.x-union-root-vars}}
 {{>modelProperty}}
-{{/vendorExtensions.x-one-of-root-vars}}
-}{{{vendorExtensions.x-one-of-others}}};
-{{#vendorExtensions.x-one-of-root-enums}}
+{{/vendorExtensions.x-union-root-vars}}
+}{{{vendorExtensions.x-union-others}}};
+{{#vendorExtensions.x-union-root-enums}}
 
-{{#vendorExtensions.x-one-of-root-vars}}
+{{#vendorExtensions.x-union-root-vars}}
 {{>modelPropertyEnum}}
-{{/vendorExtensions.x-one-of-root-vars}}
-{{/vendorExtensions.x-one-of-root-enums}}
-{{/vendorExtensions.x-one-of-type}}
-{{/vendorExtensions.x-is-one-of}}
-{{^vendorExtensions.x-is-one-of}}
+{{/vendorExtensions.x-union-root-vars}}
+{{/vendorExtensions.x-union-root-enums}}
+{{/vendorExtensions.x-union-type}}
+{{/vendorExtensions.x-is-union}}
+{{^vendorExtensions.x-is-union}}
 {{#isEnum}}
 export type {{classname}} = {{#allowableValues}}{{#enumVars}}{{{value}}}{{^-last}} | {{/-last}}{{/enumVars}}{{/allowableValues}};
 
@@ -56,6 +56,6 @@ export interface {{classname}}{{#parent}} extends {{.}}{{/parent}} {
 export type {{classname}} = {{#vendorExtensions.x-is-type-alias}}{{{vendorExtensions.x-type-alias-value}}}{{/vendorExtensions.x-is-type-alias}}{{^vendorExtensions.x-is-type-alias}}Record<string, unknown>{{/vendorExtensions.x-is-type-alias}};
 {{/hasVars}}
 {{/isEnum}}
-{{/vendorExtensions.x-is-one-of}}
+{{/vendorExtensions.x-is-union}}
 {{/model}}
 {{/models}}
