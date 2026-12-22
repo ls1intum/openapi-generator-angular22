@@ -345,7 +345,7 @@ final class TypeScriptSnippets {
             case BLOB -> "httpResource.blob";
         });
 
-        String url = "`${BASE_PATH}" + resourcePathTemplate + (hasQueryParams ? "${query ? `?${query}` : ''}" : "") + "`";
+        String url = "`${BASE_PATH}" + resourcePathTemplate + (hasQueryParams ? "${query}" : "") + "`";
         op.vendorExtensions.put("x-resource-request", op.getHasHeaderParams() ? "{ url: " + url + ", headers }" : url);
     }
 
