@@ -39,7 +39,7 @@ class Angular22GeneratorTest {
 
         String resources = Files.readString(tempDir.resolve("api/tutorial-group-resources.ts"));
         assertContains(resources, "export function getTutorialGroupsResource(courseId: Signal<number | undefined> | number, params?: Signal<GetTutorialGroupsParams>): HttpResourceRef<Array<TutorialGroupDetailData> | undefined>");
-        assertContains(resources, "return `${BASE_PATH}/tutorialgroup/courses/${courseIdValue}/tutorial-groups${query ? `?${query}` : ''}`;");
+        assertContains(resources, "return `${BASE_PATH}/tutorialgroup/courses/${courseIdValue}/tutorial-groups${query}`;");
         // An id that is not known yet (for example before the route resolved) skips the request instead of calling .../undefined.
         assertContains(resources, "if (courseIdValue === undefined) {\n            return undefined;\n        }");
         assertContains(resources, "export function searchTutorialGroupsResource(courseId: Signal<number | undefined> | number, params: Signal<SearchTutorialGroupsParams>)");
@@ -242,7 +242,7 @@ class Angular22GeneratorTest {
                         }
                 """);
         // With headers the resource returns the request object form, without them the plain URL string.
-        assertContains(resources, "return { url: `${BASE_PATH}/api/exercises/${exerciseIdValue}/repository${query ? `?${query}` : ''}`, headers };");
+        assertContains(resources, "return { url: `${BASE_PATH}/api/exercises/${exerciseIdValue}/repository${query}`, headers };");
         assertContains(resources, "return { url: `${BASE_PATH}/api/exercises/${exerciseIdValue}/repository/token`, headers };");
         assertContains(resources, "return `${BASE_PATH}/api/exercises/${exerciseIdValue}`;");
     }
@@ -276,7 +276,7 @@ class Angular22GeneratorTest {
         assertContains(resources, "export function searchResource(queryParam: Signal<string | undefined> | string, paramsParam: Signal<number | undefined> | number, headersParam?: Signal<string | undefined> | string, searchParamsParam?: Signal<string | undefined> | string, params?: Signal<SearchParams>)");
         assertContains(resources, "const queryParamValue = typeof queryParam === 'function' ? queryParam() : queryParam;");
         assertContains(resources, "const headersParamValue = typeof headersParam === 'function' ? headersParam() : headersParam;");
-        assertContains(resources, "return { url: `${BASE_PATH}/api/search/${queryParamPath}/${paramsParamValue}${query ? `?${query}` : ''}`, headers };");
+        assertContains(resources, "return { url: `${BASE_PATH}/api/search/${queryParamPath}/${paramsParamValue}${query}`, headers };");
     }
 
     @Test
@@ -291,7 +291,7 @@ class Angular22GeneratorTest {
 
         String resources = Files.readString(tempDir.resolve("api/package-resources.ts"));
         assertContains(resources, "export function getPackageResource(_default: Signal<number | undefined> | number, _package: Signal<string | undefined> | string, _function?: Signal<string | undefined> | string, params?: Signal<GetPackageParams>)");
-        assertContains(resources, "return { url: `${BASE_PATH}/api/packages/${_defaultValue}/${_packagePath}${query ? `?${query}` : ''}`, headers };");
+        assertContains(resources, "return { url: `${BASE_PATH}/api/packages/${_defaultValue}/${_packagePath}${query}`, headers };");
         assertContains(resources, "new?: boolean;");
     }
 
@@ -530,7 +530,8 @@ class Angular22GeneratorTest {
                         appendQueryParam(searchParams, 'search', queryParams.search);
                         appendQueryParam(searchParams, 'includeTeams', queryParams.includeTeams);
                         appendQueryParam(searchParams, 'teamIds', queryParams.teamIds);
-                        const query = searchParams.toString();
+                        const queryString = searchParams.toString();
+                        const query = queryString ? '?' + queryString : '';
                 """);
         assertContains(resources, "import { appendQueryParam } from './query-params';");
     }

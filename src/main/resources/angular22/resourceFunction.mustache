@@ -60,7 +60,8 @@ export function {{nickname}}Resource({{{vendorExtensions.x-resource-params}}}): 
 {{#queryParams}}
         appendQueryParam(searchParams, {{{vendorExtensions.x-wire-name-literal}}}, queryParams.{{vendorExtensions.x-query-key}}{{{vendorExtensions.x-query-style-args}}});
 {{/queryParams}}
-        const query = searchParams.toString();
+        const queryString = searchParams.toString();
+        const query = queryString ? '?' + queryString : '';
 {{/hasQueryParams}}
         return {{{vendorExtensions.x-resource-request}}};
     });

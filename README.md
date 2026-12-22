@@ -142,8 +142,9 @@ export function getAllCoursesResource(params?: Signal<GetAllCoursesParams>): Htt
         appendQueryParam(searchParams, 'onlyActive', queryParams.onlyActive);
         appendQueryParam(searchParams, 'page', queryParams.page);
         appendQueryParam(searchParams, 'size', queryParams.size);
-        const query = searchParams.toString();
-        return `${BASE_PATH}/courses${query ? `?${query}` : ''}`;
+        const queryString = searchParams.toString();
+        const query = queryString ? '?' + queryString : '';
+        return `${BASE_PATH}/courses${query}`;
     });
 }
 
