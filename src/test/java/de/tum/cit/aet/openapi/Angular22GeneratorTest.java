@@ -467,6 +467,71 @@ class Angular22GeneratorTest {
     }
 
     @Test
+    void rendersAnyOfSchemasAsUnionsOfTheirBranches() throws IOException {
+        generateFixture("fixtures/any-of-openapi.yaml", Map.of());
+
+        // A union is the exact type of anyOf: a value may match several branches. Each branch here is a oneOf union itself.
+        assertContains(Files.readString(tempDir.resolve("model/quiz-question-for-exam.ts")), """
+                import type { QuizQuestionWithSolution } from './quiz-question-with-solution';
+                import type { QuizQuestionWithoutSolution } from './quiz-question-without-solution';
+
+                /**
+                 * A question with or without its solution
+                 */
+                export type QuizQuestionForExam = QuizQuestionWithSolution | QuizQuestionWithoutSolution;
+                """);
+        // An inline response schema becomes a named union, which the method returns. It imports only its branches.
+        String getExamResponse = Files.readString(tempDir.resolve("model/get-exam200response.ts"));
+        assertContains(getExamResponse, """
+                import type { Exam } from './exam';
+                import type { ExamWithExerciseGroups } from './exam-with-exercise-groups';
+
+                export type GetExam200Response = Exam | ExamWithExerciseGroups;
+                """);
+        assertFalse(getExamResponse.contains("ExerciseGroup }"), getExamResponse);
+        assertContains(Files.readString(tempDir.resolve("api/exam-api.ts")),
+                "getExam(examId: number, options?: import('./request-options').RequestOptions): Observable<GetExam200Response>");
+        // Array items: a named union keeps its name, an inline one becomes a named union.
+        assertContains(Files.readString(tempDir.resolve("model/student-exam.ts")), "readonly questions?: Array<QuizQuestionForExam>;");
+        assertContains(Files.readString(tempDir.resolve("model/student-exam.ts")), "readonly answers?: Array<StudentExamAnswersInner>;");
+        assertContains(Files.readString(tempDir.resolve("model/student-exam-answers-inner.ts")),
+                "export type StudentExamAnswersInner = Comment | string;");
+        // A primitive branch keeps its type; an interface merging the object branch would reject a number.
+        assertContains(Files.readString(tempDir.resolve("model/score.ts")), "export type Score = number | Exam;");
+        // The parent's normalizer turns a {type: 'null'} branch into nullable: true.
+        assertContains(Files.readString(tempDir.resolve("model/note.ts")), "export type Note = ExerciseGroup | string | null;");
+        // The method's response type keeps its null member, as for a oneOf.
+        assertContains(Files.readString(tempDir.resolve("api/exam-api.ts")),
+                "getNote(examId: number, options?: import('./request-options').RequestOptions): Observable<(Note) | null>");
+    }
+
+    @Test
+    void declaresTheInheritedPropertiesOfASubtypeOfAnAnyOf() throws IOException {
+        generateFixture("fixtures/any-of-openapi.yaml", Map.of());
+
+        assertContains(Files.readString(tempDir.resolve("model/attempt.ts")), "export type Attempt = TextAttempt | FileAttempt;");
+        // An interface cannot extend a union (TS2312), so the subtype states the parent's properties itself.
+        assertContains(Files.readString(tempDir.resolve("model/text-attempt.ts")), """
+                export interface TextAttempt {
+                    readonly startedAt?: string;
+                    readonly kind: TextAttemptKindEnum;
+                    readonly text?: string;
+                }
+                """);
+    }
+
+    @Test
+    void intersectsTheObjectBranchesOfAnAnyOfWithTheRootPropertiesTheyLose() throws IOException {
+        generateFixture("fixtures/any-of-openapi.yaml", Map.of());
+
+        assertContains(Files.readString(tempDir.resolve("model/labelled.ts")), """
+                export type Labelled = (Exam | Comment) & {
+                    readonly label: string;
+                } | number;
+                """);
+    }
+
+    @Test
     void passesTheDeclaredStyleOfAQueryParameterToTheHelper() throws IOException {
         generateFixture("fixtures/query-style-openapi.yaml", Map.of());
 
