@@ -18,7 +18,7 @@ const record = (method) => (...args) => {
 };
 const http = { get: record('get'), post: record('post') };
 const api = new (load(serviceFile, {
-    '@angular/core': { inject: () => http, Injectable: () => (target) => target },
+    '@angular/core': { inject: () => http, Service: () => (target) => target },
     '@angular/common/http': { HttpClient: class {} },
     './query-params': load(join(dirname(serviceFile), 'query-params.ts'), {}),
     './request-options': {},

@@ -8,8 +8,8 @@ A custom [OpenAPI Generator](https://openapi-generator.tech/) for generating mod
 ## Features
 
 - **Signal-based `httpResource`** for GET requests (reactive, auto-refetching)
-- **Injectable services** with `inject()` function for mutations (POST, PUT, DELETE)
-- **Standalone services** (`providedIn: 'root'`, no NgModules required)
+- **Services** declared with `@Service()` that use the `inject()` function for mutations (POST, PUT, DELETE)
+- **Standalone services** (provided in the root injector, no NgModules required)
 - **Strict TypeScript** with `readonly` modifiers on response models
 - **Clean file organization** (separate files for services vs resources)
 - **Compatible** with openapi-generator ecosystem (CLI, Maven, Gradle)
@@ -103,7 +103,7 @@ itself, since an interface cannot extend a union.
 The example omits how generated methods filter request options; they forward only `context` and `headers`.
 
 ```typescript
-@Injectable({ providedIn: 'root' })
+@Service()
 export class CourseApi {
     private readonly http = inject(HttpClient);
     private readonly basePath = '/api';
@@ -227,7 +227,7 @@ plugins {
 
 dependencies {
     // Add as a dependency to the openapi generator
-    openapiGenerator("de.tum.cit.aet:openapi-generator-angular22:4.2.0")
+    openapiGenerator("de.tum.cit.aet:openapi-generator-angular22:4.3.0")
 }
 
 openApiGenerate {
@@ -253,7 +253,7 @@ plugins {
 
 dependencies {
     // Add as a dependency to the openapi generator
-    openapiGenerator 'de.tum.cit.aet:openapi-generator-angular22:4.2.0'
+    openapiGenerator 'de.tum.cit.aet:openapi-generator-angular22:4.3.0'
 }
 
 openApiGenerate {
@@ -298,7 +298,7 @@ openApiGenerate {
         <dependency>
             <groupId>de.tum.cit.aet</groupId>
             <artifactId>openapi-generator-angular22</artifactId>
-            <version>4.2.0</version>
+            <version>4.3.0</version>
         </dependency>
     </dependencies>
 </plugin>
@@ -308,11 +308,11 @@ openApiGenerate {
 
 ```bash
 # Download the generator and OpenAPI Generator CLI JARs
-wget https://github.com/ls1intum/openapi-generator-angular22/releases/download/v4.2.0/openapi-generator-angular22-4.2.0.jar
+wget https://github.com/ls1intum/openapi-generator-angular22/releases/download/v4.3.0/openapi-generator-angular22-4.3.0.jar
 wget https://repo.maven.apache.org/maven2/org/openapitools/openapi-generator-cli/7.21.0/openapi-generator-cli-7.21.0.jar
 
 # Generate code
-java -cp openapi-generator-angular22-4.2.0.jar:openapi-generator-cli-7.21.0.jar \
+java -cp openapi-generator-angular22-4.3.0.jar:openapi-generator-cli-7.21.0.jar \
     org.openapitools.codegen.OpenAPIGenerator generate \
     -g angular22 \
     -i openapi.yaml \

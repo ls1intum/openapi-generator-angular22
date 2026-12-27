@@ -15,7 +15,7 @@ const request = (callback) => callback;
 const http = { get: (url, options) => ({ url, ...options }) };
 const angular = (file) => ({
     '@angular/common/http': { httpResource: Object.assign(request, { text: request, blob: request }), HttpClient: class {} },
-    '@angular/core': { inject: () => http, Injectable: () => (target) => target },
+    '@angular/core': { inject: () => http, Service: () => (target) => target },
     './query-params': load(join(dirname(file), 'query-params.ts'), {}),
 });
 const generated = load(resourcesFile, angular(resourcesFile));

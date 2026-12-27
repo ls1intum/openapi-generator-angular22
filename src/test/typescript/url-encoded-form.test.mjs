@@ -11,7 +11,7 @@ new Function('exports', transpile(helperFile))(helper);
 const calls = [];
 const http = { post: (url, body, options) => calls.push({ url, body, options }) };
 const modules = {
-    '@angular/core': { inject: () => http, Injectable: () => (target) => target },
+    '@angular/core': { inject: () => http, Service: () => (target) => target },
     '@angular/common/http': { HttpClient: class {} },
     './query-params': helper,
 };

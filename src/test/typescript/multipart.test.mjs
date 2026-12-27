@@ -10,7 +10,7 @@ new Function('exports', transpile(helperFile))(helper);
 
 const http = { post: (url, body) => body };
 const modules = {
-    '@angular/core': { inject: () => http, Injectable: () => (target) => target },
+    '@angular/core': { inject: () => http, Service: () => (target) => target },
     '@angular/common/http': { HttpClient: class {} },
     './multipart': helper,
 };

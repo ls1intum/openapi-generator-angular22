@@ -34,8 +34,8 @@ import java.util.stream.Stream;
  * a clean, signal-based Angular client. It generates three types of files per API tag:</p>
  *
  * <ol>
- *   <li><b>API Service</b> ({@code *-api.ts}) &mdash; Injectable service with an {@code Observable} method for every
- *       operation, using {@code HttpClient} and the {@code inject()} function.</li>
+ *   <li><b>API Service</b> ({@code *-api.ts}) &mdash; Service declared with {@code @Service()} and an {@code Observable} method for
+ *       every operation, using {@code HttpClient} and the {@code inject()} function.</li>
  *   <li><b>API Resource</b> ({@code *-resources.ts}) &mdash; Signal-based {@code httpResource} wrappers
  *       for GET operations, enabling reactive data fetching. Only generated for tags that have GET operations.</li>
  *   <li><b>Model</b> ({@code *.ts}) &mdash; TypeScript interfaces with readonly properties,
