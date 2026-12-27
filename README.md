@@ -127,7 +127,7 @@ export class CourseApi {
 
 ### Resources (GET with httpResource)
 ```typescript
-import { appendQueryParam } from './query-params';
+import { buildQuery } from './query-params';
 
 const BASE_PATH = '/api';
 
@@ -140,12 +140,7 @@ export interface GetAllCoursesParams {
 export function getAllCoursesResource(params?: Signal<GetAllCoursesParams>): HttpResourceRef<Array<Course> | undefined> {
     return httpResource<Array<Course>>(() => {
         const queryParams = params?.() ?? {};
-        const searchParams = new URLSearchParams();
-        appendQueryParam(searchParams, 'onlyActive', queryParams.onlyActive);
-        appendQueryParam(searchParams, 'page', queryParams.page);
-        appendQueryParam(searchParams, 'size', queryParams.size);
-        const queryString = searchParams.toString();
-        const query = queryString ? '?' + queryString : '';
+        const query = buildQuery([['onlyActive', queryParams.onlyActive], ['page', queryParams.page], ['size', queryParams.size]]);
         return `${BASE_PATH}/courses${query}`;
     });
 }
@@ -163,8 +158,8 @@ export function getCourseResource(courseId: Signal<number | undefined> | number)
 
 ### Query Parameters
 
-`api/query-params.ts` holds `appendQueryParam`, which service and resource files with query parameters and service files
-with URL-encoded forms import. It sends each parameter in its declared `style` and `explode`:
+`api/query-params.ts` holds `buildQuery`, which service and resource files with query parameters import, and
+`appendQueryParam`, which service files with URL-encoded forms import. Both send each parameter in its declared `style` and `explode`:
 
 - `form` with explode, the default, repeats the key of an array or set and sends an object as one key per property.
   A nested object gets dotted keys (`range.min=1`), which is how Spring binds a query DTO, since OpenAPI defines no
@@ -180,6 +175,11 @@ Outside JSON content, the helper leaves out `null` and `undefined` values and it
 objects. Dates go out as ISO 8601. OpenAPI defines no query format for an object or array inside an array, or for a
 parameter that is an array under `deepObject`, so the helper throws, naming the property, when it gets one. A style
 that OpenAPI does not allow in a query, such as `simple`, fails generation.
+
+### String Bodies
+
+`HttpClient` sends a string body as it is, as `text/plain`. When an operation declares a string or an enum value as its
+JSON body, the method therefore calls `JSON.stringify` and sets the `Content-Type` itself.
 
 ### Multipart Bodies
 
@@ -227,7 +227,7 @@ plugins {
 
 dependencies {
     // Add as a dependency to the openapi generator
-    openapiGenerator("de.tum.cit.aet:openapi-generator-angular22:4.3.0")
+    openapiGenerator("de.tum.cit.aet:openapi-generator-angular22:4.4.0")
 }
 
 openApiGenerate {
@@ -253,7 +253,7 @@ plugins {
 
 dependencies {
     // Add as a dependency to the openapi generator
-    openapiGenerator 'de.tum.cit.aet:openapi-generator-angular22:4.3.0'
+    openapiGenerator 'de.tum.cit.aet:openapi-generator-angular22:4.4.0'
 }
 
 openApiGenerate {
@@ -298,7 +298,7 @@ openApiGenerate {
         <dependency>
             <groupId>de.tum.cit.aet</groupId>
             <artifactId>openapi-generator-angular22</artifactId>
-            <version>4.3.0</version>
+            <version>4.4.0</version>
         </dependency>
     </dependencies>
 </plugin>
@@ -308,11 +308,11 @@ openApiGenerate {
 
 ```bash
 # Download the generator and OpenAPI Generator CLI JARs
-wget https://github.com/ls1intum/openapi-generator-angular22/releases/download/v4.3.0/openapi-generator-angular22-4.3.0.jar
+wget https://github.com/ls1intum/openapi-generator-angular22/releases/download/v4.4.0/openapi-generator-angular22-4.4.0.jar
 wget https://repo.maven.apache.org/maven2/org/openapitools/openapi-generator-cli/7.21.0/openapi-generator-cli-7.21.0.jar
 
 # Generate code
-java -cp openapi-generator-angular22-4.3.0.jar:openapi-generator-cli-7.21.0.jar \
+java -cp openapi-generator-angular22-4.4.0.jar:openapi-generator-cli-7.21.0.jar \
     org.openapitools.codegen.OpenAPIGenerator generate \
     -g angular22 \
     -i openapi.yaml \

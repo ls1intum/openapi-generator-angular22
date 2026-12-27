@@ -1,0 +1,70 @@
+openapi: 3.1.1
+info:
+  title: String Body API
+  version: 1.0.0
+tags:
+  - name: outcome
+paths:
+  /api/outcome:
+    put:
+      tags:
+        - outcome
+      operationId: setOutcome
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Outcome'
+      responses:
+        '204':
+          description: Saved
+  /api/title:
+    put:
+      tags:
+        - outcome
+      operationId: setTitle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: string
+      responses:
+        '204':
+          description: Saved
+  /api/note:
+    put:
+      tags:
+        - outcome
+      operationId: setNote
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema:
+              type: string
+      responses:
+        '204':
+          description: Saved
+  /api/points:
+    put:
+      tags:
+        - outcome
+      operationId: setPoints
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: integer
+      responses:
+        '204':
+          description: Saved
+components:
+  schemas:
+    Outcome:
+      type: string
+      enum:
+        - ACCEPTED
+        - DISMISSED

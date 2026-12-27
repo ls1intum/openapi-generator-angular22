@@ -550,6 +550,13 @@ class Angular22GeneratorTest {
     }
 
     @Test
+    void typesAnEnumBodyAsItsModel() throws IOException {
+        generateFixture("fixtures/string-body-openapi.yaml", Map.of());
+
+        assertContains(Files.readString(tempDir.resolve("api/outcome-api.ts")), "setOutcome(body: Outcome, options?");
+    }
+
+    @Test
     void typesUniqueItemsArraysAsArrays() throws IOException {
         generateFixture("fixtures/object-query-openapi.yaml", Map.of());
 

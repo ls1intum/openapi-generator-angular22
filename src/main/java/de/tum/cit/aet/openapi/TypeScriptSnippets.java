@@ -231,6 +231,8 @@ final class TypeScriptSnippets {
      *   <li>{@code x-http-args} &mdash; the argument list: {@code url}, the payload for methods that take one,
      *       and supported caller options plus, when present, {@code body} (DELETE only), {@code headers},
      *       {@code responseType} and {@code observe}</li>
+     *   <li>{@code x-content-type-literal} &mdash; the {@code Content-Type} the call must set itself, because
+     *       {@code HttpClient} would not derive it from the payload; absent otherwise</li>
      * </ul>
      *
      * @param op              the operation whose HttpClient call should be built
@@ -239,13 +241,14 @@ final class TypeScriptSnippets {
      */
     static void buildHttpCall(CodegenOperation op, ResponseKind response, boolean observeResponse) {
         boolean urlEncoded = isUrlEncodedForm(op);
+        String jsonStringBodyType = jsonStringBodyType(op);
         String payload = null;
         if (urlEncoded) {
             payload = "formBody.toString()";
         } else if (op.getHasFormParams()) {
             payload = "formData";
         } else if (op.bodyParam != null) {
-            payload = op.bodyParam.paramName;
+            payload = jsonStringBodyType != null ? "JSON.stringify(" + op.bodyParam.paramName + ")" : op.bodyParam.paramName;
         }
 
         List<String> args = new ArrayList<>();
@@ -261,7 +264,11 @@ final class TypeScriptSnippets {
         } else if (op.isBodyAllowed()) {
             args.add("null");
         }
-        boolean hasHeaders = urlEncoded || op.getHasHeaderParams();
+        String contentType = urlEncoded ? "application/x-www-form-urlencoded" : jsonStringBodyType;
+        if (contentType != null) {
+            op.vendorExtensions.put("x-content-type-literal", stringLiteral(contentType));
+        }
+        boolean hasHeaders = contentType != null || op.getHasHeaderParams();
         op.vendorExtensions.put("x-has-http-headers", hasHeaders);
         if (hasHeaders) {
             options.add("headers");
@@ -474,6 +481,20 @@ final class TypeScriptSnippets {
      */
     static boolean isUrlEncodedForm(CodegenOperation op) {
         return op.getHasFormParams() && !op.isMultipart;
+    }
+
+    /**
+     * Returns the JSON media type of an operation whose body is a single string or enum value, or {@code null} for
+     * every other operation. {@code HttpClient} sends a string as it is, as {@code text/plain}, so such a body has to be
+     * turned into JSON first. It does that itself for objects, numbers and booleans.
+     */
+    static String jsonStringBodyType(CodegenOperation op) {
+        CodegenParameter body = op.bodyParam;
+        if (body == null || op.consumes == null || op.consumes.isEmpty()
+                || !("string".equals(body.dataType) || body.isEnum || body.isEnumRef)) {
+            return null;
+        }
+        return jsonMediaType(op.consumes.getFirst().get("mediaType"));
     }
 
     static boolean isBinaryType(String dataType) {

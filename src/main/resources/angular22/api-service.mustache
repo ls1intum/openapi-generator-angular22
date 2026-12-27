@@ -63,14 +63,14 @@ export class {{classname}} {
             headers[{{{vendorExtensions.x-wire-name-literal}}}] = {{{vendorExtensions.x-header-value}}};
         }
 {{/headerParams}}
-{{#vendorExtensions.x-url-encoded}}
+{{#vendorExtensions.x-content-type-literal}}
         Object.keys(headers).forEach(key => {
             if (key.toLowerCase() === 'content-type') {
                 delete headers[key];
             }
         });
-        headers['Content-Type'] = 'application/x-www-form-urlencoded';
-{{/vendorExtensions.x-url-encoded}}
+        headers['Content-Type'] = {{{vendorExtensions.x-content-type-literal}}};
+{{/vendorExtensions.x-content-type-literal}}
 {{/vendorExtensions.x-has-http-headers}}
 {{#vendorExtensions.x-url-encoded}}
         const formBody = new URLSearchParams();

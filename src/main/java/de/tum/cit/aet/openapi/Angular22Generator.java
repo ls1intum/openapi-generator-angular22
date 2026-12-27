@@ -818,6 +818,21 @@ public class Angular22Generator extends TypeScriptAngularClientCodegen {
     }
 
     /**
+     * Types a body that is one enum value as its enum model. The parent types it as {@code string}, although it
+     * imports the model.
+     */
+    @Override
+    public CodegenParameter fromRequestBody(RequestBody body, Set<String> imports, String bodyParameterName) {
+        CodegenParameter parameter = super.fromRequestBody(body, imports, bodyParameterName);
+        Schema<?> schema = ModelUtils.getSchemaFromRequestBody(ModelUtils.getReferencedRequestBody(openAPI, body));
+        if (schema != null && schema.get$ref() != null && ModelUtils.isEnumSchema(ModelUtils.getReferencedSchema(openAPI, schema))) {
+            parameter.dataType = toModelName(ModelUtils.getSimpleRef(schema.get$ref()));
+            parameter.isEnumRef = true;
+        }
+        return parameter;
+    }
+
+    /**
      * Types a multipart file part as {@code File} instead of the parent's {@code Blob}, so callers must pass a named
      * file: a plain {@code Blob} is sent with the file name {@code blob}, and a server that resolves uploads by their
      * original file name cannot tell such parts apart. Only {@code Blob} in the type changes, so an array or a nullable
