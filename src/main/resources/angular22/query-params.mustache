@@ -4,6 +4,19 @@ export type QueryParamStyle = 'form' | 'spaceDelimited' | 'pipeDelimited' | 'dee
 
 const DELIMITERS: Record<Exclude<QueryParamStyle, 'deepObject' | 'json'>, string> = { form: ',', spaceDelimited: ' ', pipeDelimited: '|' };
 
+/** A query parameter: its name, its value and, unless they are form and true, its style and explode. */
+export type QueryParam = [name: string, value: unknown, style?: QueryParamStyle, explode?: boolean];
+
+/** Returns the query of a URL with its leading question mark, or an empty string if no parameter is sent. */
+export function buildQuery(params: QueryParam[]): string {
+    const target = new URLSearchParams();
+    for (const param of params) {
+        appendQueryParam(target, ...param);
+    }
+    const query = target.toString();
+    return query ? '?' + query : '';
+}
+
 /**
  * Appends a query parameter in its OpenAPI style. A parameter declared with JSON content goes out as JSON unless it
  * is null or undefined. In every other style, null and undefined values and items are left out, and so are empty

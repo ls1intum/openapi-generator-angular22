@@ -5,13 +5,16 @@ import ts from 'typescript';
 const source = readFileSync(process.argv[2], 'utf8');
 const exports = {};
 new Function('exports', ts.transpile(source, { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }))(exports);
-const { appendQueryParam } = exports;
+const { appendQueryParam, buildQuery } = exports;
 
 function query(name, value, ...styleAndExplode) {
     const params = new URLSearchParams();
     appendQueryParam(params, name, value, ...styleAndExplode);
     return params.toString();
 }
+
+assert.equal(buildQuery([['page', 0], ['searchTerm', undefined], ['ids', [1, 2], 'form', false]]), '?page=0&ids=1%2C2', 'the query keeps the order and style of each parameter');
+assert.equal(buildQuery([['searchTerm', undefined], ['ids', []]]), '', 'a query without a value to send has no question mark');
 
 assert.equal(query('searchTerm', 'a b'), 'searchTerm=a+b');
 assert.equal(query('page', 0), 'page=0', 'a falsy number is sent');

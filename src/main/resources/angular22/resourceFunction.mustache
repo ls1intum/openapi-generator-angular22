@@ -56,12 +56,7 @@ export function {{nickname}}Resource({{{vendorExtensions.x-resource-params}}}): 
 {{^vendorExtensions.x-all-query-params-optional}}
         const queryParams = params();
 {{/vendorExtensions.x-all-query-params-optional}}
-        const searchParams = new URLSearchParams();
-{{#queryParams}}
-        appendQueryParam(searchParams, {{{vendorExtensions.x-wire-name-literal}}}, queryParams.{{vendorExtensions.x-query-key}}{{{vendorExtensions.x-query-style-args}}});
-{{/queryParams}}
-        const queryString = searchParams.toString();
-        const query = queryString ? '?' + queryString : '';
+        const query = buildQuery([{{#queryParams}}[{{{vendorExtensions.x-wire-name-literal}}}, queryParams.{{vendorExtensions.x-query-key}}{{{vendorExtensions.x-query-style-args}}}]{{^-last}}, {{/-last}}{{/queryParams}}]);
 {{/hasQueryParams}}
         return {{{vendorExtensions.x-resource-request}}};
     });

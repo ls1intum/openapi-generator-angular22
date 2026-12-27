@@ -31,7 +31,7 @@ class Angular22GeneratorTest {
         assertContains(api, "import { CreateOrUpdateTutorialGroupRequest } from '../model/create-or-update-tutorial-group-request';");
         // GETs stay available as Observable methods next to the resources.
         assertContains(api, "getTutorialGroups(courseId: number, registered?: boolean, campus?: Array<string>, options?: import('./request-options').RequestOptions): Observable<Array<TutorialGroupDetailData>>");
-        assertContains(api, "const query = queryString ? '?' + queryString : '';");
+        assertContains(api, "const query = buildQuery([['registered', registered], ['campus', campus]]);");
         assertContains(api, "const url = `${this.basePath}/tutorialgroup/courses/${courseId}/tutorial-groups${query}`;");
         assertContains(api, "return this.http.post<TutorialGroupDetailData>(url, createOrUpdateTutorialGroupRequest, options && { ...(options.context !== undefined && { context: options.context }), ...(options.headers !== undefined && { headers: options.headers }) });");
         assertContains(api, "return this.http.delete<void>(url, options && { ...(options.context !== undefined && { context: options.context }), ...(options.headers !== undefined && { headers: options.headers }) });");
@@ -199,7 +199,6 @@ class Angular22GeneratorTest {
 
         String api = Files.readString(tempDir.resolve("api/repository-api.ts"));
         assertContains(api, """
-                        const query = queryString ? '?' + queryString : '';
                         const url = `${this.basePath}/api/exercises/${exerciseId}/repository${query}`;
                         const headers: Record<string, string> = Object.assign(Object.create(null), options?.headers);
                         if (authorization !== undefined && authorization !== null) {
@@ -256,25 +255,20 @@ class Angular22GeneratorTest {
         // The TypeScript name changes, the wire name stays.
         assertContains(api, """
                     getLinkPreview(urlParam: string, options?: import('./request-options').RequestOptions): Observable<LinkPreview> {
-                        const queryParams = new URLSearchParams();
-                        appendQueryParam(queryParams, 'url', urlParam);
-                        const queryString = queryParams.toString();
-                        const query = queryString ? '?' + queryString : '';
+                        const query = buildQuery([['url', urlParam]]);
                         const url = `${this.basePath}/api/link-preview${query}`;
                 """);
-        assertContains(api, "search(queryParam: string, paramsParam: number, headersParam?: string, queryStringParam?: string, queryParamsParam?: string, searchParamsParam?: string, appendQueryParamParam?: string, options?: import('./request-options').RequestOptions): Observable<Array<LinkPreview>>");
+        assertContains(api, "search(queryParam: string, paramsParam: number, headersParam?: string, buildQueryParam?: string, queryParamsParam?: string, appendQueryParamParam?: string, options?: import('./request-options').RequestOptions): Observable<Array<LinkPreview>>");
         assertContains(api, "const queryParamPath = encodeURIComponent(String(queryParam));");
-        assertContains(api, "appendQueryParam(queryParams, 'queryString', queryStringParam);");
-        assertContains(api, "appendQueryParam(queryParams, 'queryParams', queryParamsParam);");
-        assertContains(api, "const query = queryString ? '?' + queryString : '';");
+        assertContains(api, "const query = buildQuery([['buildQuery', buildQueryParam], ['queryParams', queryParamsParam]]);");
         assertContains(api, "const url = `${this.basePath}/api/search/${queryParamPath}/${paramsParam}${query}`;");
         assertContains(api, "headers['headers'] = String(headersParam);");
         assertContains(api, "upload(formDataParam?: string, options?: import('./request-options').RequestOptions): Observable<void>");
         assertContains(api, "appendText(formData, 'formData', formDataParam);");
 
         String resources = Files.readString(tempDir.resolve("api/link-resources.ts"));
-        assertContains(resources, "appendQueryParam(searchParams, 'url', queryParams.url);");
-        assertContains(resources, "export function searchResource(queryParam: Signal<string | undefined> | string, paramsParam: Signal<number | undefined> | number, headersParam?: Signal<string | undefined> | string, searchParamsParam?: Signal<string | undefined> | string, params?: Signal<SearchParams>)");
+        assertContains(resources, "const query = buildQuery([['url', queryParams.url]]);");
+        assertContains(resources, "export function searchResource(queryParam: Signal<string | undefined> | string, paramsParam: Signal<number | undefined> | number, headersParam?: Signal<string | undefined> | string, appendQueryParamParam?: Signal<string | undefined> | string, params?: Signal<SearchParams>)");
         assertContains(resources, "const queryParamValue = typeof queryParam === 'function' ? queryParam() : queryParam;");
         assertContains(resources, "const headersParamValue = typeof headersParam === 'function' ? headersParam() : headersParam;");
         assertContains(resources, "return { url: `${BASE_PATH}/api/search/${queryParamPath}/${paramsParamValue}${query}`, headers };");
@@ -287,7 +281,7 @@ class Angular22GeneratorTest {
         String api = Files.readString(tempDir.resolve("api/package-api.ts"));
         assertContains(api, "getPackage(_default: number, _package: string, _function?: string, _new?: boolean, options?: import('./request-options').RequestOptions): Observable<string>");
         assertContains(api, "const _packagePath = encodeURIComponent(String(_package));");
-        assertContains(api, "const query = queryString ? '?' + queryString : '';");
+        assertContains(api, "const query = buildQuery([['new', _new]]);");
         assertContains(api, "const url = `${this.basePath}/api/packages/${_default}/${_packagePath}${query}`;");
 
         String resources = Files.readString(tempDir.resolve("api/package-resources.ts"));
@@ -310,10 +304,7 @@ class Angular22GeneratorTest {
                 }
                 """);
         assertContains(resources, """
-                        appendQueryParam(searchParams, 'page_size', queryParams.pageSize);
-                        appendQueryParam(searchParams, 'pageSize', queryParams.pageSize2);
-                        appendQueryParam(searchParams, '2fa', queryParams._2fa);
-                        appendQueryParam(searchParams, 'new', queryParams.new);
+                        const query = buildQuery([['page_size', queryParams.pageSize], ['pageSize', queryParams.pageSize2], ['2fa', queryParams._2fa], ['new', queryParams.new]]);
                 """);
     }
 
@@ -541,19 +532,11 @@ class Angular22GeneratorTest {
     void passesTheDeclaredStyleOfAQueryParameterToTheHelper() throws IOException {
         generateFixture("fixtures/query-style-openapi.yaml", Map.of());
 
-        String styled = """
-                appendQueryParam(%1$s, 'filter', %2$sfilter, 'deepObject', true);
-                appendQueryParam(%1$s, 'ids', %2$sids, 'form', false);
-                appendQueryParam(%1$s, 'point', %2$spoint, 'form', false);
-                appendQueryParam(%1$s, 'pipes', %2$spipes, 'pipeDelimited', false);
-                appendQueryParam(%1$s, 'spaces', %2$sspaces, 'spaceDelimited', false);
-                appendQueryParam(%1$s, 'jsonPoint', %2$sjsonPoint, 'json');
-                appendQueryParam(%1$s, 'vendorPoint', %2$svendorPoint, 'json');
-                appendQueryParam(%1$s, 'textName', %2$stextName);
-                appendQueryParam(%1$s, 'page', %2$spage);
-                """;
-        assertContains(Files.readString(tempDir.resolve("api/score-api.ts")), styled.formatted("queryParams", "").indent(8));
-        assertContains(Files.readString(tempDir.resolve("api/score-resources.ts")), styled.formatted("searchParams", "queryParams.").indent(8));
+        String styled = "const query = buildQuery([['filter', %1$sfilter, 'deepObject', true], ['ids', %1$sids, 'form', false], ['point', %1$spoint, 'form', false], "
+                + "['pipes', %1$spipes, 'pipeDelimited', false], ['spaces', %1$sspaces, 'spaceDelimited', false], ['jsonPoint', %1$sjsonPoint, 'json'], "
+                + "['vendorPoint', %1$svendorPoint, 'json'], ['textName', %1$stextName], ['page', %1$spage]]);";
+        assertContains(Files.readString(tempDir.resolve("api/score-api.ts")), styled.formatted(""));
+        assertContains(Files.readString(tempDir.resolve("api/score-resources.ts")), styled.formatted("queryParams."));
     }
 
     @Test
@@ -581,25 +564,12 @@ class Angular22GeneratorTest {
         generateFixture("fixtures/object-query-openapi.yaml", Map.of());
 
         String api = Files.readString(tempDir.resolve("api/score-api.ts"));
-        assertContains(api, """
-                        const queryParams = new URLSearchParams();
-                        appendQueryParam(queryParams, 'search', search);
-                        appendQueryParam(queryParams, 'includeTeams', includeTeams);
-                        appendQueryParam(queryParams, 'teamIds', teamIds);
-                        const queryString = queryParams.toString();
-                """);
-        assertContains(api, "import { appendQueryParam } from './query-params';");
+        assertContains(api, "const query = buildQuery([['search', search], ['includeTeams', includeTeams], ['teamIds', teamIds]]);");
+        assertContains(api, "import { buildQuery } from './query-params';");
 
         String resources = Files.readString(tempDir.resolve("api/score-resources.ts"));
-        assertContains(resources, """
-                        const searchParams = new URLSearchParams();
-                        appendQueryParam(searchParams, 'search', queryParams.search);
-                        appendQueryParam(searchParams, 'includeTeams', queryParams.includeTeams);
-                        appendQueryParam(searchParams, 'teamIds', queryParams.teamIds);
-                        const queryString = searchParams.toString();
-                        const query = queryString ? '?' + queryString : '';
-                """);
-        assertContains(resources, "import { appendQueryParam } from './query-params';");
+        assertContains(resources, "const query = buildQuery([['search', queryParams.search], ['includeTeams', queryParams.includeTeams], ['teamIds', queryParams.teamIds]]);");
+        assertContains(resources, "import { buildQuery } from './query-params';");
     }
 
     private void generateFixture(String fixture, Map<String, Object> additionalProperties) {

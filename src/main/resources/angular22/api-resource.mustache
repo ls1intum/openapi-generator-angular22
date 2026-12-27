@@ -12,7 +12,7 @@ import { Signal } from '@angular/core';
 import { {{classname}} } from '../model/{{filename}}';
 {{/resourceTsImports}}
 {{#operations.hasResourceQueryParams}}
-import { appendQueryParam } from './query-params';
+import { buildQuery } from './query-params';
 {{/operations.hasResourceQueryParams}}
 
 const BASE_PATH = '{{contextPath}}';

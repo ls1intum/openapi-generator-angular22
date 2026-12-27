@@ -42,7 +42,7 @@ import java.util.stream.Stream;
  *       plus const enum objects for runtime enum access (e.g., {@code JobDetailDTOStateEnum.Draft}).</li>
  * </ol>
  *
- * <p>One {@code api/query-params.ts} per client holds {@code appendQueryParam}, which service and resource files with
+ * <p>One {@code api/query-params.ts} per client holds {@code buildQuery} and {@code appendQueryParam}, which service and resource files with
  * query parameters and service files with URL-encoded forms import, and one {@code api/multipart.ts} holds the
  * {@code append*} functions, which service files with multipart bodies import.</p>
  *
@@ -72,8 +72,8 @@ public class Angular22Generator extends TypeScriptAngularClientCodegen {
 
 
     /** Identifiers that a generated service method or resource function declares or calls next to its parameters. */
-    private static final Set<String> TEMPLATE_LOCALS = Stream.concat(Stream.of("url", "queryParams", "queryString", "formData", "formBody",
-            "headers", "searchParams", "query", "params", "appendQueryParam", "httpResource", "inject", "options"),
+    private static final Set<String> TEMPLATE_LOCALS = Stream.concat(Stream.of("url", "queryParams", "formData", "formBody",
+            "headers", "query", "params", "appendQueryParam", "buildQuery", "httpResource", "inject", "options"),
             TypeScriptSnippets.MULTIPART_HELPERS.stream()).collect(Collectors.toUnmodifiableSet());
 
     /** Generator name used by the OpenAPI Generator SPI and CLI. */
@@ -674,8 +674,16 @@ public class Angular22Generator extends TypeScriptAngularClientCodegen {
         operations.put("hasInlineResources", useHttpResource && !separateResources && !getOperations.isEmpty());
         // The service class holds every operation, including the GETs of the inline resources in the same file;
         // the separate resources file holds only the GETs.
-        // URL-encoded form fields follow the query rules, so they go through the same helper.
-        operations.put("usesQueryHelper", ops.stream().anyMatch(op -> !op.queryParams.isEmpty() || TypeScriptSnippets.isUrlEncodedForm(op)));
+        // URL-encoded form fields follow the query rules, so they go through the same file's appendQueryParam.
+        List<String> queryHelpers = new ArrayList<>();
+        if (ops.stream().anyMatch(TypeScriptSnippets::isUrlEncodedForm)) {
+            queryHelpers.add("appendQueryParam");
+        }
+        if (ops.stream().anyMatch(op -> !op.queryParams.isEmpty())) {
+            queryHelpers.add("buildQuery");
+        }
+        operations.put("usesQueryHelpers", !queryHelpers.isEmpty());
+        operations.put("queryHelpers", String.join(", ", queryHelpers));
         operations.put("usesMultipartHelpers", !multipartHelpers.isEmpty());
         operations.put("multipartHelpers", String.join(", ", multipartHelpers));
         operations.put("hasResourceQueryParams", getOperations.stream().anyMatch(op -> !op.queryParams.isEmpty()));
