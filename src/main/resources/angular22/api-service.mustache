@@ -4,7 +4,7 @@
  * @generated from OpenAPI specification
  */
 import { HttpClient{{#operations.usesHttpResponse}}, HttpResponse{{/operations.usesHttpResponse}} } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 {{#operations.hasInlineResources}}
 import { httpResource, HttpResourceRef } from '@angular/common/http';
@@ -22,7 +22,7 @@ import { appendQueryParam } from './query-params';
 import { {{operations.multipartHelpers}} } from './multipart';
 {{/operations.usesMultipartHelpers}}
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class {{classname}} {
     private readonly http = inject(HttpClient);
     private readonly basePath = '{{contextPath}}';

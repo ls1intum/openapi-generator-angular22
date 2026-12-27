@@ -25,7 +25,8 @@ class Angular22GeneratorTest {
         generateFixture("fixtures/tutorial-groups-openapi.yaml", Map.of());
 
         String api = Files.readString(tempDir.resolve("api/tutorial-group-api.ts"));
-        assertContains(api, "export class TutorialGroupApi");
+        assertContains(api, "import { inject, Service } from '@angular/core';");
+        assertContains(api, "@Service()\nexport class TutorialGroupApi {");
         assertContains(api, "import { TutorialGroupDetailData } from '../model/tutorial-group-detail-data';");
         assertContains(api, "import { CreateOrUpdateTutorialGroupRequest } from '../model/create-or-update-tutorial-group-request';");
         // GETs stay available as Observable methods next to the resources.
