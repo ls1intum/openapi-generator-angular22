@@ -133,6 +133,16 @@ class Angular22GeneratorTest {
     }
 
     @Test
+    void sendsTheMethodThatTheExtensionNames() throws IOException {
+        generateFixture("fixtures/query-method-openapi.yaml", Map.of());
+
+        String api = Files.readString(tempDir.resolve("api/score-api.ts"));
+        // HttpClient has no function for QUERY; HttpClient.request takes the body in the options.
+        assertContains(api, "return this.http.request<ScorePage>('QUERY', url, { ...(options && { ...(options.context !== undefined && { context: options.context }), ...(options.headers !== undefined && { headers: options.headers }) }), body: scorePageRequest });");
+        assertContains(api, "return this.http.request('QUERY', url, { ...(options && { ...(options.context !== undefined && { context: options.context }), ...(options.headers !== undefined && { headers: options.headers }) }), body: scorePageRequest, responseType: 'blob', observe: 'response' });");
+    }
+
+    @Test
     void readsTextResponsesOfNonGetOperationsAsText() throws IOException {
         generateFixture("fixtures/text-response-openapi.yaml", Map.of());
 

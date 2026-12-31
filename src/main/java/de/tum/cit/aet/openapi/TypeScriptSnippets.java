@@ -228,8 +228,10 @@ final class TypeScriptSnippets {
      *       {@code HttpResponse<T>} of it when the call observes the full response</li>
      *   <li>{@code x-http-type-arg} &mdash; the {@code <T>} type argument, empty when a {@code responseType}
      *       option selects a non-JSON overload that already fixes the result type</li>
+     *   <li>{@code x-http-call} &mdash; the method of {@code HttpClient} to call: the HTTP method in lower case, or
+     *       {@code request} when the extension {@code x-http-method} names another method</li>
      *   <li>{@code x-http-args} &mdash; the argument list: {@code url}, the payload for methods that take one,
-     *       and supported caller options plus, when present, {@code body} (DELETE only), {@code headers},
+     *       and supported caller options plus, when present, {@code body} (DELETE and {@code x-http-method}), {@code headers},
      *       {@code responseType} and {@code observe}</li>
      * </ul>
      *
@@ -250,9 +252,18 @@ final class TypeScriptSnippets {
 
         List<String> args = new ArrayList<>();
         List<String> options = new ArrayList<>();
+        // OpenAPI 3.1 cannot describe every HTTP method, for example QUERY. The extension names the method to send instead.
+        Object method = op.vendorExtensions.get("x-http-method");
+        if (method != null) {
+            if (!method.toString().matches("[A-Z]+")) {
+                throw new IllegalArgumentException("x-http-method of " + op.operationId + " must be an upper-case HTTP method");
+            }
+            args.add("'" + method + "'");
+        }
+        op.vendorExtensions.put("x-http-call", method != null ? "request" : op.httpMethod.toLowerCase(Locale.ROOT));
         args.add("url");
-        if ("DELETE".equalsIgnoreCase(op.httpMethod)) {
-            // HttpClient.delete(url, options) has no body argument; the body travels in the options.
+        if (method != null || "DELETE".equalsIgnoreCase(op.httpMethod)) {
+            // HttpClient.delete and HttpClient.request have no body argument; the body travels in the options.
             if (payload != null) {
                 options.add("body: " + payload);
             }
