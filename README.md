@@ -205,6 +205,11 @@ encoding:
     contentType: application/json
 ```
 
+### The HTTP Method QUERY
+
+OpenAPI 3.1 has no field for the HTTP method `QUERY`. Describe such an operation as `post` with the extension
+`x-http-method: QUERY`, and the method calls `http.request('QUERY', url, { body, ... })` instead of `http.post(...)`.
+
 ### URL-Encoded Form Bodies
 
 A request body of `application/x-www-form-urlencoded` goes out as a URL-encoded string with that media type, not as

@@ -91,7 +91,7 @@ export class {{classname}} {
 {{/formParams}}
 {{/hasFormParams}}
 {{/vendorExtensions.x-url-encoded}}
-        return this.http.{{httpMethod}}{{{vendorExtensions.x-http-type-arg}}}({{{vendorExtensions.x-http-args}}});
+        return this.http.{{{vendorExtensions.x-http-call}}}{{{vendorExtensions.x-http-type-arg}}}({{{vendorExtensions.x-http-args}}});
     }
 
 {{/operation}}

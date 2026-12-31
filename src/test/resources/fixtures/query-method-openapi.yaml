@@ -1,0 +1,67 @@
+openapi: 3.1.1
+info:
+  title: Query Method API
+  version: 1.0.0
+tags:
+  - name: score
+paths:
+  /api/courses/{courseId}/scores/page:
+    post:
+      tags:
+        - score
+      operationId: getScorePage
+      x-http-method: QUERY
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScorePageRequest'
+      responses:
+        '200':
+          description: One page of scores
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScorePage'
+  /api/scores/export:
+    post:
+      tags:
+        - score
+      operationId: exportScores
+      x-http-method: QUERY
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScorePageRequest'
+      responses:
+        '200':
+          description: The scores as a file
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+components:
+  schemas:
+    ScorePageRequest:
+      type: object
+      properties:
+        page:
+          type: integer
+          format: int32
+    ScorePage:
+      type: object
+      properties:
+        total:
+          type: integer
+          format: int32
