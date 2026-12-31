@@ -232,7 +232,7 @@ plugins {
 
 dependencies {
     // Add as a dependency to the openapi generator
-    openapiGenerator("de.tum.cit.aet:openapi-generator-angular22:4.3.0")
+    openapiGenerator("de.tum.cit.aet:openapi-generator-angular22:4.4.0")
 }
 
 openApiGenerate {
@@ -258,7 +258,7 @@ plugins {
 
 dependencies {
     // Add as a dependency to the openapi generator
-    openapiGenerator 'de.tum.cit.aet:openapi-generator-angular22:4.3.0'
+    openapiGenerator 'de.tum.cit.aet:openapi-generator-angular22:4.4.0'
 }
 
 openApiGenerate {
@@ -303,7 +303,7 @@ openApiGenerate {
         <dependency>
             <groupId>de.tum.cit.aet</groupId>
             <artifactId>openapi-generator-angular22</artifactId>
-            <version>4.3.0</version>
+            <version>4.4.0</version>
         </dependency>
     </dependencies>
 </plugin>
@@ -313,11 +313,11 @@ openApiGenerate {
 
 ```bash
 # Download the generator and OpenAPI Generator CLI JARs
-wget https://github.com/ls1intum/openapi-generator-angular22/releases/download/v4.3.0/openapi-generator-angular22-4.3.0.jar
+wget https://github.com/ls1intum/openapi-generator-angular22/releases/download/v4.4.0/openapi-generator-angular22-4.4.0.jar
 wget https://repo.maven.apache.org/maven2/org/openapitools/openapi-generator-cli/7.21.0/openapi-generator-cli-7.21.0.jar
 
 # Generate code
-java -cp openapi-generator-angular22-4.3.0.jar:openapi-generator-cli-7.21.0.jar \
+java -cp openapi-generator-angular22-4.4.0.jar:openapi-generator-cli-7.21.0.jar \
     org.openapitools.codegen.OpenAPIGenerator generate \
     -g angular22 \
     -i openapi.yaml \
